@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.mirage.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["SkyRendererMixin", "FogMixin", "ItemModelMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
