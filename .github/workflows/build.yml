@@ -1,0 +1,33 @@
+name: Build jar
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put files back into folders
+        run: |
+          J=src/main/java/com/mirage
+          R=src/main/resources
+          A=$R/assets/mirage
+          mkdir -p $J/mixin $A/items $A/models/item $A/textures/item $A/lang
+          mv *Mixin.java $J/mixin/
+          mv *.java $J/
+          mv fabric.mod.json mirage.mixins.json $R/
+          mv en_us.json $A/lang/
+          mv *.png $A/textures/item/
+          for n in battle_axe candy_cane frying_pan hammer katana scythe spear; do
+            mv $n.json $A/items/
+            extra=''
+            if [ $n = hammer ] || [ $n = scythe ]; then
+              extra=', "display": {"thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 5, 0.5], "scale": [1.25, 1.25, 1.25]}, "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 5, 0.5], "scale": [1.25, 1.25, 1.25]}}'
+            fi
+            echo "{\"parent\": \"minecraft:item/handheld\", \"textures\": {\"layer0\": \"mirage:item/$n\"}$extra}" > $A/models/item/$n.json
+          done
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.2.1' }
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with: { name: mirage-jar, path: build/libs/*.jar }
